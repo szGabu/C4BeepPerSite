@@ -124,12 +124,13 @@ public Event_EmitSound(iEnt, iChannel, const szSample[], Float:fVolume, Float:fA
 {
     if(g_bPluginEnabled && containi(szSample, "c4_beep") >= 0 && iFlags ^ SND_DO_NOT_HOOK)
     {
-        new Float:aData[5];
+        new Float:aData[6];
         aData[0] = iEnt*1.0;
         aData[1] = iChannel*1.0;
         aData[2] = fVolume;
         aData[3] = iFlags*1.0;
         aData[4] = (iPitch-(5*g_iBombPlantedOnSite))*1.0;
+        aData[5] = fAttenuation;
 
         if(equali(szSample, BEEP_SOUND_1))
             g_iBombBeepState = 1;
@@ -155,7 +156,7 @@ public Event_EmitSound(iEnt, iChannel, const szSample[], Float:fVolume, Float:fA
     return FMRES_IGNORED;
 }
 
-public PlayBeepingSound(Float:aData[5], iTaskId)
+public PlayBeepingSound(Float:aData[6], iTaskId)
 {
     if(g_iBombPlantedOnSite == -1 || g_iBombBeepState == -1)
         return;
@@ -169,35 +170,34 @@ public PlayBeepingSound(Float:aData[5], iTaskId)
     new Float:fVolume = aData[2];
     new iFlags = floatround(aData[3]);
     new iPitch = floatround(aData[4]);
-
-    new Float:fAttenuation = 0.0;
+    new Float:fAttenuation = floatround(aData[5]);
 
     if(g_iPluginFlags & AMX_FLAG_DEBUG)
         server_print("[DEBUG] c4_sound_site.amxx::PlayBeepingSound() - Playing at %f attenuation", fAttenuation);
 
-    switch(g_iBombBeepState)
-    {
-        case 1:
-        {
-            fAttenuation = 1.5;
-		}
-		case 2:
-        {
-			fAttenuation = 1.0;
-		}
-		case 3:
-        {
-			fAttenuation = 0.8;
-		}
-		case 5:
-        {
-			fAttenuation = 0.5;
-		}
-		case 8:
-        {
-			fAttenuation = 0.2;
-        }
-    }
+    // switch(g_iBombBeepState)
+    // {
+    //     case 1:
+    //     {
+    //         fAttenuation = 1.5;
+	// 	}
+	// 	case 2:
+    //     {
+	// 		fAttenuation = 1.0;
+	// 	}
+	// 	case 3:
+    //     {
+	// 		fAttenuation = 0.8;
+	// 	}
+	// 	case 5:
+    //     {
+	// 		fAttenuation = 0.5;
+	// 	}
+	// 	case 8:
+    //     {
+	// 		fAttenuation = 0.2;
+    //     }
+    // }
         
     emit_sound(iEnt, iChannel, BEEP_SOUND_FILE, fVolume, fAttenuation, iFlags | SND_DO_NOT_HOOK, iPitch)
 
